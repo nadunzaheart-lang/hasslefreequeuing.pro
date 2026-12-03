@@ -87,12 +87,21 @@
                                         <span class="status-badge" style="background: #fee2e2; color: #991b1b;">Not Assigned</span>
                                     @endif
                                 </td>
-                                <td>
+                                <td style="white-space: nowrap;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                    <button type="button" class="update-staff-btn"
+                                        data-id="{{ $s->id }}"
+                                        data-name="{{ $s->name }}"
+                                        data-email="{{ $s->email }}"
+                                        data-window="{{ $s->window_number }}"
+                                        data-action="{{ route('admin.accounts.update', $s->id) }}"
+                                        style="background: none; border: none; color: #2563eb; cursor: pointer; font-weight: bold;">Update</button>
                                     <form action="{{ route('admin.accounts.delete', $s->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this account?');">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" style="background: none; border: none; color: #dc2626; cursor: pointer; font-weight: bold;">Delete</button>
                                     </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -104,4 +113,61 @@
         </div>
 
     </div>
+
+    <!-- UPDATE STAFF MODAL -->
+    <div id="updateStaffModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: #fff; border-radius: 10px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);">
+            <h3 style="margin: 0 0 4px;">Update Staff Account</h3>
+            <p style="font-size: 13px; color: var(--color-muted); margin: 0 0 18px;">Edit the details below. Leave password blank to keep the current one.</p>
+            <form id="updateStaffForm" method="POST" action="">
+                @csrf
+                @method('PUT')
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Staff Name</label>
+                    <input type="text" name="name" id="updName" required style="width: 100%; padding: 10px; border: 1px solid var(--color-border); border-radius: 6px;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Email</label>
+                    <input type="email" name="email" id="updEmail" required style="width: 100%; padding: 10px; border: 1px solid var(--color-border); border-radius: 6px;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">New Password <span style="font-weight: normal; color: var(--color-muted);">(optional)</span></label>
+                    <input type="password" name="password" id="updPassword" minlength="6" placeholder="Leave blank to keep current" style="width: 100%; padding: 10px; border: 1px solid var(--color-border); border-radius: 6px;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Assigned Window</label>
+                    <select name="window_number" id="updWindow" required style="width: 100%; padding: 10px; border: 1px solid var(--color-border); border-radius: 6px;">
+                        @foreach($windows as $win)
+                            <option value="{{ $win->window_number }}">{{ $win->name }} (Window {{ $win->window_number }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" id="updateStaffCancel" style="padding: 10px 16px; border: 1px solid var(--color-border); background: #fff; border-radius: 6px; cursor: pointer; font-weight: bold;">Cancel</button>
+                    <button type="submit" class="primary-button">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var modal = document.getElementById('updateStaffModal');
+            var form = document.getElementById('updateStaffForm');
+            function closeModal() { modal.style.display = 'none'; }
+            document.querySelectorAll('.update-staff-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    form.action = btn.dataset.action;
+                    document.getElementById('updName').value = btn.dataset.name;
+                    document.getElementById('updEmail').value = btn.dataset.email;
+                    document.getElementById('updPassword').value = '';
+                    document.getElementById('updWindow').value = btn.dataset.window;
+                    modal.style.display = 'flex';
+                });
+            });
+            document.getElementById('updateStaffCancel').addEventListener('click', closeModal);
+            modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+        })();
+    </script>
 @endsection

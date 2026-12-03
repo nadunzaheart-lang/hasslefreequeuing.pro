@@ -28,6 +28,7 @@ Route::middleware(['auth'])->group(function () {
     
     Route::get('/admin/accounts', [AdminController::class, 'accounts'])->name('admin.accounts');
     Route::post('/admin/accounts', [AdminController::class, 'storeAccount'])->name('admin.accounts.store');
+    Route::put('/admin/accounts/{id}', [AdminController::class, 'updateAccount'])->name('admin.accounts.update');
     Route::delete('/admin/accounts/{id}', [AdminController::class, 'deleteAccount'])->name('admin.accounts.delete');
     
     Route::get('/admin/windows', [AdminController::class, 'windows'])->name('admin.windows');

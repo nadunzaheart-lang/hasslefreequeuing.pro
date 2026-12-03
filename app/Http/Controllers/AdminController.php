@@ -208,6 +208,34 @@ class AdminController extends Controller
         return redirect()->route('admin.accounts')->with('success', 'Staff account created successfully!');
     }
 
+    public function updateAccount(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+        if ($user->is_admin) {
+            return redirect()->route('admin.accounts')->with('error', 'Cannot edit Admin account here.');
+        }
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'password' => 'nullable|string|min:6',
+            'window_number' => 'required|string|exists:windows,window_number',
+        ], [
+            'email.unique' => 'This email is already registered. Please use a different email address.',
+            'window_number.exists' => 'Please choose a valid window. Add the window first on the Windows page.',
+        ]);
+
+        $user->name = $request->name;
+        $user->email = $request->email;
+        $user->window_number = $request->window_number;
+        if ($request->filled('password')) {
+            $user->password = $request->password; // hashed by the model cast
+        }
+        $user->save();
+
+        return redirect()->route('admin.accounts')->with('success', 'Staff account updated successfully!');
+    }
+
     public function deleteAccount($id)
     {
         $user = User::findOrFail($id);
