@@ -9,6 +9,8 @@ use App\Models\Course;
 use App\Models\Setting;
 use App\Models\Window;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\StaffCredentialsMail;
 
 class AdminController extends Controller
 {
@@ -205,7 +207,22 @@ class AdminController extends Controller
                 ->withErrors(['account' => 'Could not create the account: ' . $e->getMessage()]);
         }
 
-        return redirect()->route('admin.accounts')->with('success', 'Staff account created successfully!');
+        // Email the login credentials to the new staff member.
+        try {
+            Mail::to($request->email)->send(new StaffCredentialsMail(
+                $request->name,
+                $request->email,
+                $request->password,
+                $request->window_number
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+            return redirect()->route('admin.accounts')
+                ->with('success', 'Staff account created successfully!')
+                ->withErrors(['email_send' => 'However, the credentials email could not be sent to ' . $request->email . '. Please check the mail settings or give the credentials to the staff manually.']);
+        }
+
+        return redirect()->route('admin.accounts')->with('success', 'Staff account created successfully! Login credentials were sent to ' . $request->email . '.');
     }
 
     public function updateAccount(Request $request, $id)
