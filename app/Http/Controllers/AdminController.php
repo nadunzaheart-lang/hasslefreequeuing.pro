@@ -209,7 +209,7 @@ class AdminController extends Controller
 
         // Email the login credentials to the new staff member.
         try {
-            Mail::to($request->email)->send(new StaffCredentialsMail(
+            Mail::mailer('smtp')->to($request->email)->send(new StaffCredentialsMail(
                 $request->name,
                 $request->email,
                 $request->password,
@@ -225,7 +225,7 @@ class AdminController extends Controller
                     'window_number' => $request->window_number,
                     'email_sent' => false,
                 ])
-                ->withErrors(['email_send' => 'However, the credentials email could not be sent to ' . $request->email . '. Please check the mail settings or give the credentials to the staff manually.']);
+                ->withErrors(['email_send' => 'However, the credentials email could not be sent to ' . $request->email . '. Reason: ' . $e->getMessage()]);
         }
 
         return redirect()->route('admin.accounts')
