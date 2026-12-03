@@ -219,10 +219,23 @@ class AdminController extends Controller
             report($e);
             return redirect()->route('admin.accounts')
                 ->with('success', 'Staff account created successfully!')
+                ->with('account_created', [
+                    'name' => $request->name,
+                    'email' => $request->email,
+                    'window_number' => $request->window_number,
+                    'email_sent' => false,
+                ])
                 ->withErrors(['email_send' => 'However, the credentials email could not be sent to ' . $request->email . '. Please check the mail settings or give the credentials to the staff manually.']);
         }
 
-        return redirect()->route('admin.accounts')->with('success', 'Staff account created successfully! Login credentials were sent to ' . $request->email . '.');
+        return redirect()->route('admin.accounts')
+            ->with('success', 'Staff account created successfully! Login credentials were sent to ' . $request->email . '.')
+            ->with('account_created', [
+                'name' => $request->name,
+                'email' => $request->email,
+                'window_number' => $request->window_number,
+                'email_sent' => true,
+            ]);
     }
 
     public function updateAccount(Request $request, $id)

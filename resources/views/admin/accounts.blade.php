@@ -150,6 +150,39 @@
         </div>
     </div>
 
+    @if(session('account_created'))
+        @php $created = session('account_created'); @endphp
+        <!-- ACCOUNT CREATED CONFIRMATION MODAL -->
+        <div id="accountCreatedModal" style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 20px;">
+            <div style="background: #fff; border-radius: 12px; width: 100%; max-width: 420px; padding: 28px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.25);">
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: #dcfce7; color: #166534; font-size: 32px; line-height: 60px; margin: 0 auto 14px; font-weight: bold;">&#10003;</div>
+                <h3 style="margin: 0 0 8px;">Staff Account Created</h3>
+                <p style="font-size: 14px; color: var(--color-muted); margin: 0 0 18px;">
+                    <strong style="color: var(--color-text);">{{ $created['name'] }}</strong> has been added and assigned to Window {{ $created['window_number'] }}.
+                </p>
+                @if($created['email_sent'])
+                    <div style="background: #dcfce7; color: #166534; padding: 12px; border-radius: 8px; font-size: 13px; margin-bottom: 20px;">
+                        The login credentials were sent to <strong>{{ $created['email'] }}</strong>.
+                    </div>
+                @else
+                    <div style="background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; font-size: 13px; margin-bottom: 20px;">
+                        The account was created, but the credentials email could not be sent to <strong>{{ $created['email'] }}</strong>.
+                    </div>
+                @endif
+                <button type="button" id="accountCreatedClose" class="primary-button" style="width: 100%; justify-content: center;">OK</button>
+            </div>
+        </div>
+        <script>
+            (function () {
+                var m = document.getElementById('accountCreatedModal');
+                function closeCreated() { m.style.display = 'none'; }
+                document.getElementById('accountCreatedClose').addEventListener('click', closeCreated);
+                m.addEventListener('click', function (e) { if (e.target === m) closeCreated(); });
+                document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCreated(); });
+            })();
+        </script>
+    @endif
+
     <script>
         (function () {
             var modal = document.getElementById('updateStaffModal');
